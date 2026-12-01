@@ -131,9 +131,10 @@ void main() {
       feed.tick('RELIANCE', const Money.fromPaise(280000));
       await tester.pumpAndSettle();
 
-      // Verify each price renders vertically aligned with its own symbol row.
-      final tcsPriceY = tester.getTopLeft(find.text('₹4,250.00')).dy;
-      final reliancePriceY = tester.getTopLeft(find.text('₹2,800.00')).dy;
+      // Verify each price renders vertically aligned with its own symbol row,
+      // including its directional ▲ / ▼ indicator.
+      final tcsPriceY = tester.getTopLeft(find.text('▲ ₹4,250.00')).dy;
+      final reliancePriceY = tester.getTopLeft(find.text('▼ ₹2,800.00')).dy;
       expect((tcsPriceY - tcsAfterY).abs(), lessThan(20));
       expect((reliancePriceY - relianceAfterY).abs(), lessThan(20));
     },

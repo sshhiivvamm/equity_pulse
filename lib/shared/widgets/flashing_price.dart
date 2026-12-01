@@ -90,18 +90,34 @@ class _FlashingPriceState extends State<FlashingPrice>
           textColor = baseStyle.color ?? AppColors.textPrimary;
         }
 
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            color: flashColor,
-            borderRadius: BorderRadius.circular(6),
-          ),
-          child: Padding(
-            padding: widget.padding,
-            child: Text(
-              widget.quote.ltp.format(),
-              style: baseStyle.copyWith(color: textColor),
-              maxLines: 1,
-              softWrap: false,
+        final direction = widget.quote.direction;
+        final directionPrefix = direction == TickDirection.up
+            ? '▲ '
+            : (direction == TickDirection.down ? '▼ ' : '');
+        final semanticHint = direction == TickDirection.up
+            ? 'up'
+            : (direction == TickDirection.down ? 'down' : 'unchanged');
+
+        return Semantics(
+          label: '${widget.quote.ltp.format()} $semanticHint',
+          excludeSemantics: true,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: flashColor,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Padding(
+              padding: widget.padding,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(
+                  '$directionPrefix${widget.quote.ltp.format()}',
+                  style: baseStyle.copyWith(color: textColor),
+                  maxLines: 1,
+                  softWrap: false,
+                ),
+              ),
             ),
           ),
         );
@@ -110,7 +126,8 @@ class _FlashingPriceState extends State<FlashingPrice>
   }
 }
 
-/// Displays signed rupee change and percentage change with semantic color.
+/// Displays signed rupee change and percentage change with directional arrow
+/// and semantic color so gains/losses remain readable without color alone.
 class ChangeSummaryText extends StatelessWidget {
   const ChangeSummaryText({
     super.key,
@@ -128,12 +145,13 @@ class ChangeSummaryText extends StatelessWidget {
     final color = change.isPositive
         ? AppColors.gain
         : (change.isNegative ? AppColors.loss : AppColors.textSecondary);
+    final arrow = change.isPositive ? '▲ ' : (change.isNegative ? '▼ ' : '');
     final sign = change.isPositive ? '+' : (change.isNegative ? '-' : '');
     final absPercent = changePercent.abs().toStringAsFixed(2);
     final formattedChange = change.format(showPlus: true, showSymbol: false);
 
     return Text(
-      '$formattedChange ($sign$absPercent%)',
+      '$arrow$formattedChange ($sign$absPercent%)',
       textAlign: textAlign,
       style: AppTextStyles.change.copyWith(color: color),
       maxLines: 1,

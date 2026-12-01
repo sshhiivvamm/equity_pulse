@@ -378,10 +378,16 @@ class _WatchlistRow extends ConsumerWidget {
               ),
               const SizedBox(width: 6),
               Expanded(
+                flex: 5,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
-                    Text(symbol, style: AppTextStyles.symbol),
+                    Text(
+                      symbol,
+                      style: AppTextStyles.symbol,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     if (stock != null) ...<Widget>[
                       const SizedBox(height: 2),
                       Text(
@@ -394,16 +400,20 @@ class _WatchlistRow extends ConsumerWidget {
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  FlashingPrice(quote: quote),
-                  const SizedBox(height: 2),
-                  ChangeSummaryText(
-                    change: quote.change,
-                    changePercent: quote.changePercent,
-                  ),
-                ],
+              const SizedBox(width: 6),
+              Expanded(
+                flex: 5,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    FlashingPrice(quote: quote),
+                    const SizedBox(height: 2),
+                    ChangeSummaryText(
+                      change: quote.change,
+                      changePercent: quote.changePercent,
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(width: 6),
               IconButton(

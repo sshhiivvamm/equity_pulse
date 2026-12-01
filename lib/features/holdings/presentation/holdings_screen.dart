@@ -166,34 +166,46 @@ class _AggregateSummaryCard extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      '${summary.totalPnl.format(showPlus: true)} ($pnlSign$pnlPct%)',
-                      style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: pnlColor,
-                        fontFeatures: AppTextStyles.tabular.fontFeatures,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${summary.totalPnl.isPositive ? '▲ ' : (summary.totalPnl.isNegative ? '▼ ' : '')}'
+                        '${summary.totalPnl.format(showPlus: true)} ($pnlSign$pnlPct%)',
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: pnlColor,
+                          fontFeatures: AppTextStyles.tabular.fontFeatures,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  const Text(
-                    'Wallet Cash',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.textSecondary,
+              const SizedBox(width: 10),
+              Flexible(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: <Widget>[
+                    const Text(
+                      'Wallet Cash',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    walletBalance.format(),
-                    style: AppTextStyles.price.copyWith(fontSize: 14),
-                  ),
-                ],
+                    const SizedBox(height: 4),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        walletBalance.format(),
+                        style: AppTextStyles.price.copyWith(fontSize: 14),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -226,7 +238,11 @@ class _MetricBlock extends StatelessWidget {
           style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 4),
-        Text(value, style: AppTextStyles.price.copyWith(fontSize: 16)),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
+          child: Text(value, style: AppTextStyles.price.copyWith(fontSize: 16)),
+        ),
       ],
     );
   }
@@ -347,10 +363,12 @@ class _HoldingRow extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Row(
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: <Widget>[
                           Text(holding.symbol, style: AppTextStyles.symbol),
-                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 6,
@@ -385,23 +403,28 @@ class _HoldingRow extends ConsumerWidget {
                     ],
                   ),
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: <Widget>[
-                    ChangeSummaryText(
-                      change: valuation.pnl,
-                      changePercent: valuation.pnlPercent,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Val ${valuation.currentValue.format()}',
-                      style: AppTextStyles.company.copyWith(
-                        color: AppColors.textPrimary,
-                        fontWeight: FontWeight.w600,
-                        fontFeatures: AppTextStyles.tabular.fontFeatures,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: <Widget>[
+                      ChangeSummaryText(
+                        change: valuation.pnl,
+                        changePercent: valuation.pnlPercent,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 3),
+                      Text(
+                        'Val ${valuation.currentValue.format()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.company.copyWith(
+                          color: AppColors.textPrimary,
+                          fontWeight: FontWeight.w600,
+                          fontFeatures: AppTextStyles.tabular.fontFeatures,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -409,35 +432,44 @@ class _HoldingRow extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: <Widget>[
-                Text(
-                  'Avg ${holding.averageCost.format()}',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                    fontFeatures: AppTextStyles.tabular.fontFeatures,
+                Flexible(
+                  child: Text(
+                    'Avg ${holding.averageCost.format()}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.textSecondary,
+                      fontFeatures: AppTextStyles.tabular.fontFeatures,
+                    ),
                   ),
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    const Text(
-                      'LTP ',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.textMuted,
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const Text(
+                        'LTP ',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textMuted,
+                        ),
                       ),
-                    ),
-                    FlashingPrice(
-                      quote: quote,
-                      textStyle: AppTextStyles.change.copyWith(
-                        color: AppColors.textPrimary,
+                      Flexible(
+                        child: FlashingPrice(
+                          quote: quote,
+                          textStyle: AppTextStyles.change.copyWith(
+                            color: AppColors.textPrimary,
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 2,
+                          ),
+                        ),
                       ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 5,
-                        vertical: 2,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
