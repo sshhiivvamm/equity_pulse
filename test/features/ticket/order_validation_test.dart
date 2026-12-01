@@ -133,5 +133,56 @@ void main() {
       expect(container2.read(holdingsMapProvider)['RELIANCE']?.quantity, 2);
       expect(container2.read(ordersProvider).length, 1);
     });
+
+    test(
+      'rolls back wallet, holdings, and storage when saving orders fails',
+      () async {
+        final failingStore = _FailingKvStore(failOnKey: 'ep_orders_v1');
+        final feed = MockMarketFeed();
+        addTearDown(feed.dispose);
+
+        final container = ProviderContainer(
+          overrides: [
+            kvStoreProvider.overrideWithValue(failingStore),
+            marketFeedProvider.overrideWithValue(feed),
+          ],
+        );
+        addTearDown(container.dispose);
+
+        final initialBalance = container.read(walletBalanceProvider);
+        final res = await container
+            .read(orderExecutionServiceProvider)
+            .submitMarketOrder(
+              symbol: 'TCS',
+              side: OrderSide.buy,
+              quantityInput: '3',
+            );
+
+        expect(res, isA<OrderExecutionFailure>());
+        // Both in-memory providers and underlying KvStore must be rolled back.
+        expect(container.read(walletBalanceProvider), initialBalance);
+        expect(container.read(holdingsMapProvider), isEmpty);
+        expect(container.read(ordersProvider), isEmpty);
+        expect(
+          failingStore.getInt('ep_wallet_balance_paise_v1'),
+          initialBalance.paise,
+        );
+        expect(failingStore.getString('ep_holdings_v1'), '[]');
+      },
+    );
   });
+}
+
+class _FailingKvStore extends InMemoryKvStore {
+  _FailingKvStore({required this.failOnKey});
+
+  final String failOnKey;
+
+  @override
+  Future<void> setString(String key, String value) async {
+    if (key == failOnKey) {
+      throw Exception('Simulated disk write failure for $key');
+    }
+    return super.setString(key, value);
+  }
 }
