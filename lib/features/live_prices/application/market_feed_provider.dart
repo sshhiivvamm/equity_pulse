@@ -84,6 +84,15 @@ class QuoteNotifier extends Notifier<Quote> {
           updatedAt: DateTime.now(),
         );
   }
+
+  /// Synchronizes immediately with the authoritative [MarketFeed.currentQuote]
+  /// when an action (such as order submission) reads a newer unflushed tick.
+  void syncFromFeed() {
+    final latest = ref.read(marketFeedProvider).currentQuote(symbol);
+    if (latest != null && latest != state) {
+      state = latest;
+    }
+  }
 }
 
 final quoteProvider = NotifierProvider.autoDispose

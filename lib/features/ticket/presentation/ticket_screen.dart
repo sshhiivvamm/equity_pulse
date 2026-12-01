@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/config.dart';
 import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../data/feed/quote.dart';
 import '../../../shared/widgets/flashing_price.dart';
 import '../../live_prices/application/market_feed_provider.dart';
 import '../application/portfolio_providers.dart';
@@ -81,6 +82,7 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
         setState(() => _isSubmitting = false);
         context.pushReplacement('/confirmation', extra: order);
       case OrderExecutionFailure(:final message):
+        ref.read(quoteProvider(_symbol).notifier).syncFromFeed();
         setState(() {
           _isSubmitting = false;
           _submitError = message;
@@ -140,6 +142,21 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen<Quote>(quoteProvider(_symbol), (previous, next) {
+      if (_submitError != null && previous?.ltp != next.ltp) {
+        final rechecked = OrderValidator.validate(
+          quantityInput: _qtyController.text,
+          side: _side,
+          ltp: next.ltp,
+          walletBalance: ref.read(walletBalanceProvider),
+          heldQuantity: ref.read(holdingsMapProvider)[_symbol]?.quantity ?? 0,
+        );
+        if (rechecked.isValid) {
+          setState(() => _submitError = null);
+        }
+      }
+    });
+
     final stock = AppConfig.stockBySymbol[_symbol]!;
     final quote = ref.watch(quoteProvider(_symbol));
     final walletBalance = ref.watch(walletBalanceProvider);
