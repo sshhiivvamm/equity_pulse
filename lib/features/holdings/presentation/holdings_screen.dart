@@ -8,6 +8,7 @@ import '../../../core/money/money.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/flashing_price.dart';
+import '../../../shared/widgets/wallet_balance_pill.dart';
 import '../../live_prices/application/market_feed_provider.dart';
 import '../../ticket/application/portfolio_providers.dart';
 import '../application/holdings_providers.dart';
@@ -45,12 +46,26 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: <Widget>[
+          const WalletBalancePill(),
           IconButton(
             tooltip: 'Order History',
             icon: const Icon(Icons.receipt_long_outlined),
             onPressed: () => context.push('/orders'),
           ),
-          const SizedBox(width: 4),
+          PopupMenuButton<String>(
+            tooltip: 'Account Options',
+            onSelected: (value) {
+              if (value == 'reset') {
+                showResetDemoDialog(context, ref);
+              }
+            },
+            itemBuilder: (context) => const <PopupMenuEntry<String>>[
+              PopupMenuItem<String>(
+                value: 'reset',
+                child: Text('Reset Demo Account'),
+              ),
+            ],
+          ),
         ],
       ),
       body: Column(

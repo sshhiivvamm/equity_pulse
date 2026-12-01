@@ -144,6 +144,17 @@ class WatchlistsNotifier extends Notifier<WatchlistsState> {
     await _persist(List<Watchlist>.unmodifiable(nextLists));
   }
 
+  Future<void> resetToDefaults() async {
+    final defaults = List<Watchlist>.unmodifiable(
+      KvWatchlistRepository.defaultWatchlists,
+    );
+    await _persist(
+      defaults,
+      activeId: defaults.isNotEmpty ? defaults.first.id : null,
+      clearActiveId: defaults.isEmpty,
+    );
+  }
+
   Future<void> _persist(
     List<Watchlist> nextLists, {
     String? activeId,

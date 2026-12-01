@@ -6,6 +6,7 @@ import '../../../core/config.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/flashing_price.dart';
+import '../../../shared/widgets/wallet_balance_pill.dart';
 import '../../live_prices/application/market_feed_provider.dart';
 import '../application/watchlist_providers.dart';
 import '../domain/watchlist.dart';
@@ -27,6 +28,7 @@ class WatchlistScreen extends ConsumerWidget {
           style: TextStyle(fontWeight: FontWeight.w700),
         ),
         actions: <Widget>[
+          const WalletBalancePill(),
           if (active != null) ...<Widget>[
             IconButton(
               tooltip: 'Add Stocks',
@@ -54,9 +56,14 @@ class WatchlistScreen extends ConsumerWidget {
                         style: TextStyle(color: AppColors.loss),
                       ),
                     ),
+                    PopupMenuDivider(),
+                    PopupMenuItem(
+                      value: _WatchlistAction.resetDemo,
+                      child: Text('Reset Demo Account'),
+                    ),
                   ],
             ),
-          ] else
+          ] else ...<Widget>[
             IconButton(
               tooltip: 'Create Watchlist',
               icon: const Icon(Icons.add),
@@ -68,6 +75,22 @@ class WatchlistScreen extends ConsumerWidget {
                     ref.read(watchlistsProvider.notifier).createWatchlist(name),
               ),
             ),
+            PopupMenuButton<_WatchlistAction>(
+              tooltip: 'More Options',
+              onSelected: (action) {
+                if (action == _WatchlistAction.resetDemo) {
+                  showResetDemoDialog(context, ref);
+                }
+              },
+              itemBuilder: (context) =>
+                  const <PopupMenuEntry<_WatchlistAction>>[
+                    PopupMenuItem(
+                      value: _WatchlistAction.resetDemo,
+                      child: Text('Reset Demo Account'),
+                    ),
+                  ],
+            ),
+          ],
         ],
       ),
       body: active == null
@@ -169,6 +192,8 @@ class WatchlistScreen extends ConsumerWidget {
         );
       case _WatchlistAction.delete:
         _confirmDelete(context, ref, active);
+      case _WatchlistAction.resetDemo:
+        showResetDemoDialog(context, ref);
     }
   }
 
@@ -276,7 +301,7 @@ class WatchlistScreen extends ConsumerWidget {
   }
 }
 
-enum _WatchlistAction { create, rename, delete }
+enum _WatchlistAction { create, rename, delete, resetDemo }
 
 class _WatchlistTabStrip extends StatelessWidget {
   const _WatchlistTabStrip({

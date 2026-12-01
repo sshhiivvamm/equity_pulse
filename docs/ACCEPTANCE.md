@@ -2,48 +2,53 @@
 
 Target device for physical verification: **Moto G73 5G** (`moto_g73_5G`, `192.168.31.32:39057`).
 
-## Feature 1: Watchlist
+## A. Watchlist
 
 | # | Scenario | Automated Test | On-Device Status | Notes |
 |---|---|---|---|---|
-| 1 | Create a new watchlist, rename it, and switch between watchlists | `watchlist_test.dart` | Verified (`AutoQA` created & switched) | Rename covered by `watchlist_test.dart` |
-| 2 | Delete a watchlist (and verify empty state when all deleted) | `watchlist_test.dart` | Verified via unit/notifier suite | UI confirm dialog wired in `WatchlistScreen` |
-| 3 | Add stocks via picker showing all 10 NSE instruments | `watchlist_test.dart` | Verified (`SBIN`, `ITC` added) | `_StockPickerSheet` live toggle |
-| 4 | Reorder stocks via drag; live price binding stays bound to symbol | `watchlist_reorder_widget_test.dart` | Verified via widget test | `ValueKey<String>(symbol)` |
-| 5 | Remove stock from watchlist; stops receiving ticks and stays gone after restart | `watchlist_test.dart` | Verified (`ITC` removed, absent after `am force-stop`) | `autoDispose` + `SharedPreferences` |
-| 6 | Same stock in two watchlists displays identical live prices | `quoteProvider.family` | Verified (`SBIN`, `HDFCBANK` across tabs) | Single `MockMarketFeed` source |
-| 7 | Empty watchlist displays empty state; tapping row opens pre-filled Ticket | `widget_test.dart` | Verified (`AutoQA is empty`, `SBIN` → Ticket) | `/ticket/:symbol` |
-| 8 | Watchlists and contents restore after app force-stop & restart | `watchlist_test.dart` | Verified (`AutoQA (1)` / `SBIN` restored) | `am force-stop` + relaunch |
+| 1 | First launch shows seeded lists (`Nifty Core`, `Banking`) and ₹10,00,000.00 wallet pill | `demo_reset_and_wallet_pill_test.dart` | Verified (`pm clear` + launch) | WalletBalancePill in AppBar |
+| 2 | Create watchlist; empty state with CTA renders | `watchlist_test.dart` | Verified (`AutoQA is empty`) | Empty state + Add Stocks CTA |
+| 3 | Add 3 stocks via picker; rename list; switch tabs and back | `watchlist_test.dart` | Verified (`SBIN`, `ITC` added) | Rename tested via `WatchlistsNotifier` |
+| 4 | Drag-reorder middle row to top while ticking; price binding stays by symbol | `watchlist_reorder_widget_test.dart` | Verified (`INFY` dragged to top) | `ValueKey<String>(symbol)` |
+| 5 | Remove stock, force-stop/swipe away, reopen; lists & order persist | `watchlist_test.dart` | Verified (`am force-stop` + relaunch) | `ITC` stayed removed |
+| 6 | Same stock in two watchlists shows identical live prices | `quoteProvider.family` | Verified (`HDFCBANK` across lists) | Single `MockMarketFeed` source |
+| 7 | Delete list (confirm dialog), delete all lists -> empty state; tap row -> pre-filled Ticket | `watchlist_test.dart`, `widget_test.dart` | Verified (`SBIN` -> Ticket) | Reset Demo Account restores defaults |
 
-## Feature 2: Live Prices Mimic
-
-| # | Scenario | Automated Test | On-Device Status | Notes |
-|---|---|---|---|---|
-| 9 | Displays all 10 stocks (`RELIANCE` through `AXISBANK`) | `mock_feed_test.dart`, `widget_test.dart` | Verified (all 10 visible in Market) | `RELIANCE` → `AXISBANK` |
-| 10 | Each row shows symbol, LTP, change, and change % | `widget_test.dart` | Verified | Tabular figures (`tabularFigures`) |
-| 11 | Directional flash differs on uptick (green) vs downtick (red) | `FlashingPrice` | Verified visually on device | `340ms` animated tint |
-| 12 | Only affected cells rebuild on tick; unaffected rows stay idle | `rebuild_count_widget_test.dart` | Verified via widget test | Per-symbol `quoteProvider` |
-| 13 | Scrolling remains smooth during live updates | — | Verified (swipe scroll during `150/s`) | `ListView.separated` |
-| 14 | Stress tick rate (`5x/s` = `50/s`, `15x/s` = `150/s`) runs without UI freeze | `mock_feed_test.dart` | Verified (`150/s LIVE` selected & smooth) | 16 ms coalescing |
-| 15 | Navigating away and returning shows current prices (not stale) | `QuoteNotifier` | Verified across Watchlists/Market/Holdings | Synchronous feed seed |
-
-## Feature 3: Buy/Sell Ticket
+## B. Live Prices Mimic
 
 | # | Scenario | Automated Test | On-Device Status | Notes |
 |---|---|---|---|---|
-| 16 | Pre-fills stock when opened from Watchlist, Market, or Holdings | `widget_test.dart` | Verified (`SBIN`, `HDFCBANK` pre-filled) | `/ticket/:symbol` |
-| 17 | Live LTP and projected order value (`qty × LTP`) update in real time | `ticket_race_test.dart` | Verified (`SBIN` LTP + value live) | Watches `quoteProvider` |
-| 18 | Rejects empty, fractional (`1.5`), negative (`-2`), and zero (`0`) quantities inline | `order_validation_test.dart` | Verified (`1.5` → inline error) | `OrderValidator.validate` |
-| 19 | Blocks Buy when `orderValue > walletBalance` with inline error | `order_validation_test.dart`, `ticket_race_test.dart` | Verified via unit & widget race test | Submit-time LTP revalidation |
-| 20 | Blocks Sell when `quantity > heldQuantity` (or 0 held) with inline error | `order_validation_test.dart` | Verified (`SELL SBIN` 0 held blocked) | Inline error + disabled CTA |
-| 21 | Successful Buy deducts `qty × LTP`, updates/creates holding, navigates to confirmation | `widget_test.dart`, `order_validation_test.dart` | Verified (`BOUGHT 25 HDFCBANK` @ `₹1,680.95`) | `₹42,023.75` debited |
-| 22 | Wallet balance and order history persist across restarts without float drift | `money_test.dart`, `order_validation_test.dart` | Verified (`₹9,57,976.25` + order history restored) | Integer paise `Money` |
+| 8 | All 10 rows visible; green uptick / red downtick flashes | `mock_feed_test.dart` | Verified (`RELIANCE` -> `AXISBANK`) | `FlashingPrice` 340ms animation |
+| 9 | Change defined consistently vs `previousClose` across Watchlist, Market, Ticket | `quote.dart` | Verified | Single `Quote.change` getter |
+| 10 | Stress `5x/s` and `15x/s` (`150/s LIVE`) smooth scroll & responsive Ticket tap | `mock_feed_test.dart`, `rebuild_count_widget_test.dart` | Verified (`150/s LIVE` + scroll) | 16 ms coalescing; surgical rebuilds |
+| 11 | Background/navigate away and return: prices are current | `QuoteNotifier` | Verified across tabs & relaunch | Synchronous seed from feed |
+| 12 | Toggle Paused / Live stops and resumes ticks | `mock_feed_test.dart` | Verified via unit test | `_FeedStatusPill` toggle |
 
-## Feature 4: Holdings
+## C. Buy/Sell Ticket
 
 | # | Scenario | Automated Test | On-Device Status | Notes |
 |---|---|---|---|---|
-| 23 | Buy appears/updates qty + avg cost; Sell to 0 removes holding | `holdings_math_test.dart` | Verified (`SOLD 25 HDFCBANK` → empty state) | Wallet `₹10,00,131.25` |
-| 24 | Live LTP and P&L (₹ and %) update without re-rendering full list; empty state when none | `holdings_math_test.dart` | Verified (`No holdings yet` after full sell) | `listEquals` order guard |
-| 25 | Sorted by P&L descending by default; dynamic reorder on P&L crossover; sortable by Value/Symbol | `holdings_math_test.dart`, `holdings_crossover_widget_test.dart` | Verified (`P&L ↓` default, `Symbol` toggle) | Crossover tested via widget test |
-| 26 | Aggregate summary equals sum of individual rows at any moment; persists across restarts | `holdings_math_test.dart`, `order_validation_test.dart` | Verified (`+₹1,110.00` = row P&L after restart) | `HoldingsMath.summarize` |
+| 13 | Pre-filled from Watchlist/Market/Holdings; live LTP and projected value update | `widget_test.dart`, `ticket_race_test.dart` | Verified (`SBIN`, `INFY`, `HDFCBANK`) | Real-time `qty × LTP` |
+| 14 | Rejects empty, `0`, `1.5`, `-2`, `abc`, and `99999999999999999999` (`Quantity is too large.`) | `order_validation_test.dart` | Verified (`1.5`, `99999999999999999999`) | Fixed overflow message in `28949a6` |
+| 15 | Buy > balance blocked with needed & available amounts; submit-time tick race blocked | `order_validation_test.dart`, `ticket_race_test.dart` | Verified | Revalidated at submit LTP |
+| 16 | Sell when 0 held or > held qty blocked inline | `order_validation_test.dart` | Verified (`SELL SBIN` 0 held) | Disabled CTA + inline error |
+| 17 | Exact Buy/Sell arithmetic to the paisa; weighted average cost without drift | `money_test.dart`, `holdings_math_test.dart` | Verified (`25 × ₹1,680.95 = ₹42,023.75`) | Integer paise `Money` |
+| 18 | Double-tap guard & transactional save rollback on `FailingKvStore` | `double_tap_test.dart`, `order_validation_test.dart` | Verified via tests | `_isSubmitting` + `_isInFlight` + rollback |
+| 19 | Kill and reopen: wallet balance & order history restored | `order_validation_test.dart` | Verified (`₹9,57,976.25` after `am force-stop`) | `SharedPreferences` JSON/paise |
+
+## D. Holdings
+
+| # | Scenario | Automated Test | On-Device Status | Notes |
+|---|---|---|---|---|
+| 20 | Buy adds/updates row; Sell to 0 removes row; Sell all shows empty state | `holdings_math_test.dart` | Verified (`SOLD 25 HDFCBANK` -> empty state) | Wallet `₹10,00,131.25` |
+| 21 | Live P&L dynamic crossover re-sort at `150/s`; aggregate equals exact row sum | `holdings_crossover_widget_test.dart`, `holdings_math_test.dart` | Verified (`+₹1,110.00` = row P&L) | `HoldingsMath.summarize` |
+| 22 | Sort by P&L (default desc), Value, Symbol; tap row opens Ticket; persists across kill | `holdings_math_test.dart` | Verified (`P&L ↓`, `Symbol`, `am force-stop`) | All 4 sort states wired |
+
+## E. Cross-Cutting & Demo Polish
+
+| # | Scenario | Automated Test | On-Device Status | Notes |
+|---|---|---|---|---|
+| 23 | Rotate phone mid-ticket: typed quantity survives | — | Verified (`25` survived landscape) | `TextEditingController` preserved |
+| 24 | Max font scale (`2.0x`) on narrow viewport: zero overflows or clipped values | `accessibility_and_font_scale_test.dart` | Verified (`font_scale 2.0` + 2.0x widget test) | `Wrap`, `Flexible`, `FittedBox` |
+| 25 | Up/down states readable without color alone (`▲` / `▼` + sign + `Semantics`) | `accessibility_and_font_scale_test.dart` | Verified | `FlashingPrice` & `ChangeSummaryText` |
+| 26 | Wallet balance pill in app bar & Reset Demo Account confirmation dialog | `demo_reset_and_wallet_pill_test.dart` | Verified | Overflow menu on Watchlists & Holdings |
