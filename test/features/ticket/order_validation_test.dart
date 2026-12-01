@@ -27,6 +27,21 @@ void main() {
       }
     });
 
+    test(
+      'reports overflow message when quantity exceeds 64-bit integer range',
+      () {
+        final result = OrderValidator.validate(
+          quantityInput: '99999999999999999999',
+          side: OrderSide.buy,
+          ltp: ltp,
+          walletBalance: balance,
+          heldQuantity: 0,
+        );
+        expect(result.isValid, isFalse);
+        expect(result.errorMessage, 'Quantity is too large.');
+      },
+    );
+
     test('blocks Buy order exceeding wallet balance', () {
       final result = OrderValidator.validate(
         quantityInput: '6', // ₹600 > ₹500

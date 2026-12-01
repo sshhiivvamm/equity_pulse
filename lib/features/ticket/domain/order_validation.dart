@@ -59,7 +59,12 @@ abstract final class OrderValidator {
     }
 
     final qty = int.tryParse(trimmed);
-    if (qty == null || qty <= 0) {
+    if (qty == null) {
+      return const OrderValidationResult.invalid(
+        errorMessage: 'Quantity is too large.',
+      );
+    }
+    if (qty <= 0) {
       return const OrderValidationResult.invalid(
         errorMessage: 'Quantity must be at least 1.',
       );
