@@ -214,7 +214,14 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                           children: <Widget>[
                             Row(
                               children: <Widget>[
-                                Text(stock.symbol, style: AppTextStyles.symbol),
+                                Flexible(
+                                  child: Text(
+                                    stock.symbol,
+                                    style: AppTextStyles.symbol,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
                                 const SizedBox(width: 4),
                                 const Icon(
                                   Icons.keyboard_arrow_down,
@@ -224,25 +231,33 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                               ],
                             ),
                             const SizedBox(height: 3),
-                            Text(stock.name, style: AppTextStyles.company),
+                            Text(
+                              stock.name,
+                              style: AppTextStyles.company,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ],
                         ),
                       ),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: <Widget>[
-                          FlashingPrice(
-                            quote: quote,
-                            textStyle: AppTextStyles.price.copyWith(
-                              fontSize: 18,
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: <Widget>[
+                            FlashingPrice(
+                              quote: quote,
+                              textStyle: AppTextStyles.price.copyWith(
+                                fontSize: 18,
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          ChangeSummaryText(
-                            change: quote.change,
-                            changePercent: quote.changePercent,
-                          ),
-                        ],
+                            const SizedBox(height: 2),
+                            ChangeSummaryText(
+                              change: quote.change,
+                              changePercent: quote.changePercent,
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
@@ -299,14 +314,19 @@ class _TicketScreenState extends ConsumerState<TicketScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: <Widget>[
-                        const Text(
-                          'Quantity (Market Order)',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.textSecondary,
+                        const Expanded(
+                          child: Text(
+                            'Quantity (Market Order)',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.textSecondary,
+                            ),
                           ),
                         ),
+                        const SizedBox(width: 8),
                         Text(
                           'Held: $heldQty',
                           style: TextStyle(
@@ -509,21 +529,27 @@ class _SummaryRow extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: <Widget>[
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: highlight ? 14 : 13,
-            fontWeight: highlight ? FontWeight.w600 : FontWeight.w500,
-            color: AppColors.textSecondary,
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: highlight ? 14 : 13,
+              fontWeight: highlight ? FontWeight.w600 : FontWeight.w500,
+              color: AppColors.textSecondary,
+            ),
           ),
         ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: highlight ? 16 : 13,
-            fontWeight: highlight ? FontWeight.w800 : FontWeight.w600,
-            color: valueColor ?? AppColors.textPrimary,
-            fontFeatures: AppTextStyles.tabular.fontFeatures,
+        const SizedBox(width: 12),
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: TextStyle(
+              fontSize: highlight ? 16 : 13,
+              fontWeight: highlight ? FontWeight.w800 : FontWeight.w600,
+              color: valueColor ?? AppColors.textPrimary,
+              fontFeatures: AppTextStyles.tabular.fontFeatures,
+            ),
           ),
         ),
       ],
